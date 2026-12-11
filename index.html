@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="description" content="跨境长安李哥沃尔玛利润速算：WFS 单件利润、广告保本与月度利润总账，填数实时出结果。">
+<meta name="author" content="跨境李哥">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>跨境长安李哥 · 沃尔玛利润速算</title>
+<style>
+  :root{
+    --pri:#ff7a00; --pri-deep:#c25400; --pri-dark:#0a0a0a;
+    --bg:#f6f2ec; --card:#ffffff; --ink:#211a13; --muted:#75685a;
+    --line:#ecdfd0; --panel-hd:linear-gradient(90deg,#fff7ee,#ffffff); --result-bg:#0a0a0a;
+    --result-line:#ff7a00; --num:#9a4a00; --ok:#0a0a0a;
+    --shadow:rgba(60,35,0,.10);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{background:var(--bg);color:var(--ink);font:12px/1.45 -apple-system,"Segoe UI","Microsoft YaHei",sans-serif}
+  .app{width:410px;max-width:100%;margin:0 auto;background:var(--bg);min-height:100vh;box-shadow:0 0 26px var(--shadow)}
+  .top{position:sticky;top:0;z-index:20;background:linear-gradient(100deg,var(--pri-deep),var(--pri));
+       color:#fff;padding:9px 10px;box-shadow:0 3px 10px var(--shadow)}
+  .top .r1{display:flex;align-items:center;gap:5px;margin-bottom:8px}
+  .top h1{font-size:14px;font-weight:700;margin:0 auto 0 0;letter-spacing:.3px;text-shadow:0 1px 2px rgba(0,0,0,.15)}
+  .top h1 small{font-size:10px;opacity:.85;font-weight:400}
+  .btn{border:1px solid rgba(255,255,255,.55);background:rgba(255,255,255,.16);color:#fff;
+       padding:4px 8px;border-radius:6px;cursor:pointer;font-size:11px;font-weight:600}
+  .btn:hover{background:rgba(255,255,255,.3)}
+  .tabs{display:flex;gap:5px}
+  .tab{flex:1;padding:7px 4px;border:none;border-radius:7px 7px 0 0;cursor:pointer;font-size:12px;font-weight:700;
+       background:rgba(0,0,0,.16);color:rgba(255,255,255,.85);transition:.15s}
+  .tab.on{background:#ffffff;color:var(--pri-dark);box-shadow:0 -2px 8px rgba(0,0,0,.12)}
+  .wrap{padding:9px}
+  .rate{background:var(--pri);color:#fff;padding:7px 10px;border-radius:7px;font-size:11px;font-weight:600;
+        margin-bottom:8px;display:flex;align-items:center;gap:6px;box-shadow:var(--shadow)}
+  .rate input{width:74px;padding:3px 5px;font-size:12px;border:1px solid rgba(255,255,255,.6)}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:9px;margin-bottom:8px;overflow:hidden;box-shadow:var(--shadow)}
+  .panel>h2{margin:0;font-size:12px;font-weight:700;padding:8px 10px;background:var(--panel-hd);
+       border-left:4px solid var(--pri);border-bottom:1px solid var(--line);
+       display:flex;align-items:center;gap:6px;cursor:pointer;user-select:none;color:var(--pri-dark)}
+  .panel>h2 .idx{background:var(--pri);color:#fff;width:18px;height:18px;border-radius:50%;
+       display:inline-flex;align-items:center;justify-content:center;font-size:10px;font-weight:700}
+  .panel>h2 .arw{margin-left:auto;color:var(--pri);font-size:11px;transition:.15s}
+  .panel.collapsed .body{display:none}
+  .panel.collapsed .arw{transform:rotate(-90deg)}
+  .body{padding:9px 10px}
+  .g2{display:grid;grid-template-columns:1fr 1fr;gap:7px 8px}
+  .g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px 6px}
+  label{display:block;font-size:10px;color:var(--muted);margin-bottom:2px;font-weight:600}
+  input,select{width:100%;padding:5px 7px;border:1px solid var(--line);border-radius:6px;
+       background:#fffdfa;color:var(--ink);font-size:12px;outline:none}
+  input:focus,select:focus{border-color:var(--pri);box-shadow:0 0 0 2px var(--shadow)}
+  input[readonly]{background:var(--panel-hd);color:var(--pri-dark);font-weight:600}
+  .pname{background:var(--panel-hd);border:1px solid var(--line);border-left:3px solid var(--pri);
+       border-radius:6px;padding:6px 8px;font-size:11px;color:var(--muted);margin-bottom:7px;line-height:1.3}
+  .dims{display:flex;gap:4px}
+  .dims input{width:auto;flex:1;min-width:0;padding:5px 4px}
+  .dims select{width:58px;flex:none;padding:5px 2px}
+  .chk{display:flex;gap:4px;flex-wrap:wrap;margin-top:7px}
+  .chk label{display:inline-flex;align-items:center;gap:3px;font-size:10px;color:var(--ink);
+       background:var(--panel-hd);border:1px solid var(--line);border-radius:5px;padding:3px 6px;margin:0;cursor:pointer}
+  .chk input{width:auto;margin:0}
+  .calcbox{background:var(--panel-hd);border:1px dashed var(--pri);border-radius:6px;padding:6px 8px;
+       font-size:11px;margin:7px 0;color:var(--pri-dark);display:flex;justify-content:space-between;align-items:center}
+  .calcbox b{font-size:14px;color:var(--pri-deep)}
+  .result{background:var(--result-bg);border:2px solid var(--result-line);border-top:5px solid var(--pri);
+       border-radius:10px;padding:10px;margin-bottom:8px;box-shadow:var(--shadow)}
+  .result .rh{font-size:12px;font-weight:700;color:var(--pri-dark);margin-bottom:7px;display:flex;justify-content:space-between;align-items:center}
+  .result .rh .tag{font-size:10px;font-weight:600;color:var(--muted);background:#fffdfa;padding:1px 6px;border-radius:8px}
+  .big{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;background:rgba(255,255,255,.06);border:1px solid var(--result-line);
+       border-radius:8px;padding:10px;margin-bottom:7px}
+  .big .lbl{color:var(--muted);font-size:11px;font-weight:600}
+  .big .cny{color:var(--num);font-size:25px;font-weight:800;line-height:1}
+  .big .usd{color:var(--muted);font-size:12px;font-weight:600}
+  .big .mg{margin-left:auto;color:var(--ok);font-size:11px;font-weight:700}
+  table{width:100%;border-collapse:collapse;font-size:11px;background:#ffffff;border-radius:6px;overflow:hidden}
+  td{padding:4px 4px;border-bottom:1px dashed var(--line)}
+  td.k{color:var(--muted);font-weight:600}
+  td.v{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:600}
+  td.v small{color:var(--muted);margin-left:4px;font-size:10px}
+  tr.total td{font-weight:800;color:var(--ok);border-top:2px solid var(--pri);padding-top:6px;background:var(--panel-hd)}
+  .copy{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-top:7px}
+  .copy span{font-size:10px;color:var(--muted)}
+  .btn-g{background:var(--pri);color:#fff;border:none;padding:6px 11px;border-radius:6px;cursor:pointer;font-size:11px;font-weight:700;box-shadow:var(--shadow)}
+  .btn-g:hover{background:var(--pri-deep)}
+  .be{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:7px}
+  .be .box{background:#fffaf3;border:1px solid var(--line);border-radius:7px;padding:6px 8px}
+  .be .box.hl{background:var(--panel-hd);border-color:var(--pri)}
+  .be .box .t{font-size:10px;color:var(--muted);font-weight:600}
+  .be .box .n{font-size:16px;font-weight:800;color:var(--num)}
+  .tip{font-size:10px;color:var(--muted);padding:6px 2px 0;line-height:1.5}
+  .toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--pri-dark);color:#fff;
+    padding:7px 14px;border-radius:6px;font-size:11px;opacity:0;pointer-events:none;transition:.2s;z-index:50}
+  .toast.show{opacity:1}
+  dialog{border:none;border-radius:9px;box-shadow:0 12px 40px rgba(0,0,0,.25);max-width:380px;width:92%}
+  dialog::backdrop{background:rgba(0,0,0,.4)}
+  dialog h3{margin:0 0 7px;font-size:13px;color:var(--pri-dark)}
+  dialog textarea{width:100%;min-height:140px;font:11px/1.4 Consolas,monospace}
+  dialog .acts{display:flex;justify-content:flex-end;gap:6px;margin-top:7px}
+  .mini{padding:5px 11px;border-radius:6px;border:1px solid var(--line);background:#fffdfa;cursor:pointer;font-size:11px}
+  .mini.pri{background:var(--pri);border-color:var(--pri);color:#fff;font-weight:700}
+  /* 流量结构预估 */
+  .share{margin-top:8px;background:#fffaf3;border:1px solid var(--line);border-radius:7px;padding:7px 8px}
+  .share .sh{font-size:10px;color:var(--muted);font-weight:600;margin-bottom:5px}
+  .share .bar{height:14px;border-radius:7px;overflow:hidden;display:flex;border:1px solid var(--pri);background:#fff}
+  .share .bar .ad{background:linear-gradient(90deg,#F59F00,#FCC419);transition:width .2s}
+  .share .bar .nt{background:linear-gradient(90deg,#111,#4a3a28);transition:width .2s}
+  .share .shrow{display:flex;justify-content:space-between;font-size:11px;font-weight:700;margin-top:5px}
+  .share .shrow .a{color:#B7791F}
+  .share .shrow .n{color:var(--pri-deep)}
+  .share .be .box .n{font-size:14px}
+  .warn{font-size:10px;color:#C0392B;margin-top:5px;display:none;font-weight:600}
+  .ledger{margin-top:8px;background:var(--panel-hd);border:1px solid var(--line);border-radius:7px;padding:7px 8px}
+  .ledger .lh{font-size:10px;color:var(--pri-deep);font-weight:700;margin-bottom:5px}
+  .newtag{font-size:9px;font-weight:400;color:var(--muted)}
+</style>
+
+<style id="lige-theme">
+/* ===== 跨境长安李哥 · 黑橙白主题（与 09 流量查询同标准抬头，高度按产品收紧） ===== */
+:root{--lige-black:#0a0a0a;--lige-orange:#ff7a00;--lige-orange2:#ffa940;--lige-ink:#211a13;--lige-mut:#75685a;--lige-line:#ecdfd0}
+html{scroll-behavior:smooth}
+body{font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,-apple-system,"Segoe UI",sans-serif}
+#lige-banner{position:relative;background:radial-gradient(720px 240px at 88% -60px,rgba(255,122,0,.34),transparent 62%),linear-gradient(100deg,#050505 52%,#1a1208 82%,#331b00);color:#fff;padding:20px 28px 17px;overflow:hidden;border-bottom:3px solid var(--lige-orange)}
+#lige-banner::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 34%,rgba(255,122,0,.16) 50%,transparent 64%);transform:translateX(-130%);animation:lige-shine 6s ease-in-out infinite;pointer-events:none}
+@keyframes lige-shine{0%,60%{transform:translateX(-130%)}95%,100%{transform:translateX(130%)}}
+#lige-banner .lige-in{max-width:1400px;margin:0 auto;display:flex;align-items:flex-end;justify-content:space-between;gap:24px;position:relative;z-index:1}
+#lige-banner .lige-en{color:var(--lige-orange2);letter-spacing:.42em;font-size:11px;font-weight:800;animation:lige-in .6s ease both}
+#lige-banner .lige-brand{font-size:clamp(28px,3.4vw,38px);font-weight:900;line-height:1.16;margin:4px 0 3px;letter-spacing:.02em;animation:lige-in .7s .07s ease both}
+#lige-banner .lige-brand b{color:var(--lige-orange)}
+#lige-banner .lige-sub{color:#e6ded2;font-size:13.5px;letter-spacing:.16em;animation:lige-in .7s .14s ease both}
+#lige-banner .lige-line{display:flex;align-items:center;gap:10px;margin-top:11px;min-width:280px}
+#lige-banner .lige-line i{display:block;height:3px;background:var(--lige-orange);width:72px;border-radius:2px;animation:lige-grow .9s .18s ease both;transform-origin:left}
+#lige-banner .lige-line s{display:block;height:1px;background:#5a4a38;flex:1;text-decoration:none}
+#lige-banner .lige-line em{width:9px;height:9px;background:var(--lige-orange);transform:rotate(45deg);flex:none}
+#lige-banner .lige-badge{flex:none;text-align:center;border:1px solid #7a4a16;background:rgba(255,122,0,.12);border-radius:14px;padding:11px 18px;animation:lige-in .7s .2s ease both}
+#lige-banner .lige-badge .t{font-size:17px;font-weight:900;color:#fff;letter-spacing:.08em}
+#lige-banner .lige-badge .d{font-size:11.5px;color:#ffb84d;margin-top:3px;letter-spacing:.14em}
+@keyframes lige-in{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes lige-grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+#lige-footer{background:var(--lige-black);color:#e8e2d8;text-align:center;padding:26px 20px 30px;border-top:3px solid var(--lige-orange);letter-spacing:.1em;font-size:13.5px;line-height:1.9}
+#lige-footer b{color:var(--lige-orange)}
+@media(max-width:700px){#lige-banner{padding:16px 18px 14px}#lige-banner .lige-en{letter-spacing:.24em}#lige-banner .lige-badge{display:none}#lige-banner .lige-line{min-width:0}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}#lige-banner::after,#lige-banner *{animation:none!important}*{transition:none!important}}
+
+/* ===== 利润速算本体：窄版工具与抬头同宽，桌面双栏、结果黑卡 ===== */
+body{background:radial-gradient(900px 420px at 85% -80px,rgba(255,122,0,.20),transparent 60%),linear-gradient(180deg,#efe9e0,#f6f2ec 320px);font-size:13.5px;line-height:1.6}
+.app{width:min(920px,100%);background:transparent;box-shadow:none;min-height:auto;margin:0 auto}
+#lige-banner{border-radius:0 0 20px 20px}
+#lige-banner .lige-in{max-width:none}
+.top{position:sticky;top:0;z-index:60;background:rgba(10,10,10,.97);padding:12px 18px 0;border-radius:16px;margin:16px 16px 0;box-shadow:0 12px 30px rgba(20,12,0,.25)}
+.top h1{font-size:16.5px;letter-spacing:.04em}
+.top h1 small{color:#ffb84d;opacity:1}
+.btn{border:1px solid rgba(255,184,77,.55);background:rgba(255,122,0,.14);color:#ffd9ae;border-radius:10px;padding:6px 13px;font-size:12px;transition:.16s}
+.btn:hover{background:rgba(255,122,0,.32);color:#fff;transform:translateY(-1px)}
+.tabs{gap:8px}
+.tab{padding:10px 6px;border-radius:11px 11px 0 0;font-size:13.5px;background:rgba(255,255,255,.10);color:#d8cfc2}
+.tab.on{background:#fff;color:#c25400;box-shadow:none}
+.wrap{padding:16px;display:grid;grid-template-columns:1fr;gap:14px}
+.rate{background:linear-gradient(92deg,#ff7a00,#ff9a2e);border-radius:14px;padding:11px 16px;font-size:13px;margin:0;box-shadow:0 9px 22px rgba(255,122,0,.30)}
+.rate input{width:92px;padding:6px 9px;font-size:14px;font-weight:800;border:none;border-radius:9px}
+.panel{background:#fff;border:1px solid var(--lige-line);border-radius:16px;margin:0;box-shadow:0 9px 26px rgba(60,35,0,.07)}
+.panel>h2{font-size:14.5px;padding:13px 16px;background:linear-gradient(92deg,#fff7ee,#fff);border-left:5px solid var(--lige-orange);border-bottom:1px solid #f3e4cf;color:#211a13}
+.panel>h2 .idx{background:#111;color:#ffb84d;width:22px;height:22px;font-size:11.5px}
+.panel>h2 .arw{color:#c25400}
+.body{padding:16px}
+.g2{gap:11px 12px}.g3{gap:11px 10px}
+label{font-size:12px;color:#6d5c48;margin-bottom:4px}
+input,select{padding:9px 11px;border:1px solid #ddd0bd;border-radius:10px;background:#fffdfa;font-size:13.5px;transition:border-color .15s,box-shadow .15s}
+input:focus,select:focus{border-color:var(--lige-orange);box-shadow:0 0 0 3px rgba(255,122,0,.18)}
+input[readonly]{background:#fff1e2;color:#9a4a00}
+.pname{background:#fff7ee;border:1px solid #f3ddc2;border-left:4px solid var(--lige-orange);border-radius:11px;padding:10px 12px;font-size:12.5px;color:#5c4a35}
+.chk label{background:#fff7ee;border:1px solid #f3ddc2;border-radius:99px;padding:5px 11px;font-size:12px}
+.chk input{accent-color:#ff7a00}
+.calcbox{background:#fff7ee;border:1px dashed #f0a15e;border-radius:11px;padding:10px 12px;font-size:12.5px;color:#5c4a35}
+.calcbox b{color:#c25400;font-size:16px}
+.result{background:linear-gradient(160deg,#1c150e,#0a0a0a 55%);border:1px solid #3a2a18;border-top:4px solid var(--lige-orange);border-radius:18px;padding:18px;margin:0;box-shadow:0 16px 38px rgba(20,12,0,.30);color:#f2eadd}
+
+.result .rh{font-size:15px;color:#fff}
+.result .rh .tag{background:rgba(255,122,0,.18);color:#ffb84d;border:1px solid rgba(255,184,77,.4)}
+.big{background:rgba(255,255,255,.06);border:1px solid rgba(255,184,77,.35);border-radius:14px;padding:15px}
+.big .lbl{color:#cbb99f;font-size:12.5px}
+.big .cny{color:#ffb84d;font-size:34px}
+.big .usd{color:#e6ded2;font-size:14px}
+.big .mg{color:#7ee2b8;font-size:13px}
+.result table{background:transparent;font-size:13px}
+.result td{border-bottom:1px dashed rgba(255,255,255,.16);padding:7px 5px}
+.result td.k{color:#cbb99f}
+.result td.v{color:#fff}
+.result td.v small{color:#a68f6f}
+.result tr.total td{color:#ffb84d;border-top:2px solid var(--lige-orange);background:rgba(255,122,0,.10)}
+.copy span{color:#a68f6f;font-size:12px}
+.btn-g{background:linear-gradient(92deg,#ff7a00,#ff9a2e);border-radius:11px;padding:9px 17px;font-size:13px;box-shadow:0 7px 18px rgba(255,122,0,.35);transition:.16s}
+.btn-g:hover{background:linear-gradient(92deg,#f06f00,#ff8a1a);transform:translateY(-1px)}
+.be{gap:9px}
+.be .box{background:#fffaf3;border:1px solid #f0e2cf;border-radius:12px;padding:10px 12px}
+.be .box.hl{background:#fff1e2;border-color:#f0b273}
+.be .box .t{font-size:11.5px;color:#75685a}
+.be .box .n{font-size:19px;color:#111}
+.tip{font-size:12px;color:#75685a;line-height:1.7}
+.share,.ledger{background:#fffaf3;border:1px solid #f0e2cf;border-radius:12px;padding:12px}
+.share .bar{border-color:#f0b273;height:16px}
+.share .bar .ad{background:linear-gradient(90deg,#ff7a00,#ffb84d)}
+.share .bar .nt{background:linear-gradient(90deg,#111,#4a3a28)}
+.share .shrow .a{color:#c25400}.share .shrow .n{color:#211a13}
+.ledger table{background:#fff;font-size:12.5px}
+.ledger td{border-bottom:1px dashed #ecdfd0;padding:6px 5px}
+.ledger td.k{color:#75685a}
+.ledger tr.total td{background:#fff1e2;color:#9a4a00;border-top:2px solid var(--lige-orange)}
+.toast{background:#111;border:1px solid rgba(255,184,77,.5);border-radius:11px;padding:10px 18px;font-size:13px}
+dialog{border-radius:16px;padding:20px}
+dialog h3{color:#111;font-size:15px}
+dialog textarea{border:1px solid #ddd0bd;border-radius:11px;padding:10px}
+.mini{border:1px solid #ddd0bd;background:#fff;border-radius:10px;padding:7px 15px}
+.mini.pri{background:var(--lige-orange);border-color:var(--lige-orange)}
+#lige-footer{width:min(920px,100%);margin:6px auto 0;border-radius:20px 20px 0 0}
+@media(min-width:860px){
+ .wrap{grid-template-columns:1.08fr .92fr;align-items:start}
+ .rate{grid-column:1/-1}
+ #p-info,#p-wmt,#p-cost{grid-column:1}
+ .result{grid-column:2;grid-row:2/span 3;position:sticky;top:118px}
+ #p-flow,#p-ad,.wrap>.tip{grid-column:1/-1}
+}
+@media(max-width:640px){.top{margin:12px 10px 0;padding:11px 13px 0}.wrap{padding:12px 10px}.g3{grid-template-columns:1fr 1fr}.big .cny{font-size:29px}}
+</style>
+</head>
+<body><div class="app"><header id="lige-banner"><div class="lige-in"><div><div class="lige-en">PROFIT CALCULATOR</div><div class="lige-brand">跨境长安<b>李哥</b></div><div class="lige-sub">沃尔玛利润速算 · 选品 · 定价 · 物流</div><div class="lige-line"><i></i><em></em><s></s></div></div><div class="lige-badge"><div class="t">沃尔玛利润速算</div><div class="d">WALMART · WFS</div></div></div></header>
+  <div class="top">
+    <div class="r1">
+      <h1>沃尔玛利润速算 <small>Walmart-US · WFS</small></h1>
+      <button class="btn" id="btnRecog">识别</button>
+      <button class="btn" id="btnClear">清空</button>
+      <button class="btn" id="btnExport">导出</button>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <div class="rate"><span>$1 = ¥<input id="rate" type="number" step="0.0001" value="6.6920"></span><span style="font-size:10px">汇率可改</span></div>
+
+    <div class="panel" id="p-info"><h2>商品 / 售价<span class="arw">▾</span></h2><div class="body">
+      <div class="pname" id="productName">IV Poles,46to 84in IV Stand Floor with 4 IV Bag Holder Stand...</div>
+      <div class="g2">
+        <div><label>优惠方式</label><select id="couponType">
+          <option value="none">无优惠</option><option value="percent">优惠券(按%)</option>
+          <option value="fixed">优惠券(固定$)</option><option value="promo">秒杀/促销(%)</option></select></div>
+        <div><label>优惠值(10 或 5)</label><input id="couponValue" type="number" step="0.01" value=""></div>
+        <div><label>成交价($)</label><input id="price" type="number" step="0.01" value="25.99"></div>
+        <div><label>佣金计算基数($)</label><input id="calcPrice" type="number" step="0.01" value="25.99" readonly></div>
+        <div><label>类目 <span id="catAutoTag" style="color:var(--pri-deep)">自动带佣金</span></label><select id="category"></select></div>
+        <div><label>佣金(%) <span id="commissionSrc" style="color:var(--pri-deep)">自动</span></label><input id="commission" type="number" step="0.1" value="12"></div>
+      </div>
+      <div class="tip" id="rateNote"></div>
+    </div></div>
+
+    <!-- 沃尔玛专属 -->
+    <div class="panel pf-walmart" id="p-wmt"><h2><span class="idx">1</span>产品与配送 · 沃尔玛 WFS<span class="arw">▾</span></h2><div class="body">
+      <div class="g2">
+        <div><label>履约方式</label><select id="wmtFulfill"><option>WFS(沃尔玛配送)</option><option>自配送</option></select></div>
+        <div><label>售价&lt;$10 附加费</label><input id="wmtUnder10" type="text" value="自动判断" readonly></div>
+      </div>
+      <div style="margin-top:7px"><label>包装尺寸 长×宽×高(英寸)</label>
+        <div class="dims"><input id="wL" type="number" step="0.1" value="17.5"><input id="wW" type="number" step="0.1" value="4.9"><input id="wH" type="number" step="0.1" value="4.2"></div>
+      </div>
+      <div class="g3" style="margin-top:7px">
+        <div><label>实重(lb)</label><input id="wActual" type="number" step="0.01" value="3.68"></div>
+        <div><label>体积重(lb)</label><input id="wVol" type="number" step="0.01" value="2.59" readonly></div>
+        <div><label>计费重(lb)</label><input id="wBill" type="number" step="0.01" value="3.93" readonly></div>
+      </div>
+      <div class="calcbox"><span>WFS 履约费（重量自动分层 + $0.25包装向上取整）</span><b id="wfsPreview">$5.75</b></div>
+      <div class="chk">
+        <label><input type="checkbox" id="wApparel"> 服装 +$0.50</label>
+        <label><input type="checkbox" id="wHazmat"> 危险品 +$0.50</label>
+        <label><input type="checkbox" id="wOver1"> 超尺寸1 +$3</label>
+        <label><input type="checkbox" id="wOver2"> 超尺寸2 +$20</label>
+      </div>
+      <div class="g2" style="margin-top:7px">
+        <div><label>月销量(件,摊仓储)</label><input id="wMonthly" type="number" step="1" value="30"></div>
+        <div><label>仓储费率($/ft³/月)</label><input id="wStoreRate" type="number" step="0.01" value="0.75"></div>
+        <div><label>单次退货处理费($)</label><input id="wReturnFee" type="number" step="0.01" value="4.70"></div>
+        <div><label>其他成本($/件)</label><input id="wOther" type="number" step="0.01" value="0"></div>
+      </div>
+      <div class="tip">体积重=长×宽×高(in³)÷139；计费重=max(实重,体积重)+0.25lb 向上取整。20 磅以上履约费按 $0.40/磅斜率估算，以 WFS 后台为准。</div>
+    </div></div>
+
+    <div class="panel" id="p-cost"><h2><span class="idx">2</span>成本输入<span class="arw">▾</span></h2><div class="body">
+      <div class="g2">
+        <div><label>拿货(¥/件)</label><input id="purchase" type="number" step="0.01" value="24"></div>
+        <div><label>头程(¥/kg)</label><input id="shipping" type="number" step="0.01" value="10"></div>
+        <div><label>头程总运费(¥/票,优先)</label><input id="shipTotal" type="number" step="0.01" value=""></div>
+        <div><label>退货损失率(%)</label><input id="returnRate" type="number" step="0.1" value="8"></div>
+        <div><label>Coupon固定费($)</label><input id="couponFixed" type="number" step="0.01" value="5"></div>
+        <div><label>预计兑换单量</label><input id="couponQty" type="number" step="1" value="0"></div>
+      </div>
+    </div></div>
+
+    <div class="result">
+      <div class="rh"><span>利润结果 <span id="platName" style="color:var(--pri-deep)">[沃尔玛]</span></span><span class="tag">实时更新</span></div>
+      <div class="big">
+        <span class="lbl">广告前单件利润</span>
+        <span class="cny" id="profitCny">¥46.31</span><span class="usd" id="profitUsd">$6.92</span>
+        <span class="mg" id="marginLbl">利润率 26.6%</span>
+      </div>
+      <table>
+        <tr><td class="k" id="lblComm">Referral Fee(佣金)</td><td class="v" id="rCommission">$3.12 <small>¥20.87</small></td></tr>
+        <tr><td class="k" id="lblFba">WFS履约费</td><td class="v" id="rFba">$7.79 <small>¥52.13</small></td></tr>
+        <tr><td class="k">拿货成本</td><td class="v" id="rPurchase">¥24.00</td></tr>
+        <tr><td class="k">头程成本</td><td class="v" id="rShip">¥16.70</td></tr>
+        <tr><td class="k">Coupon费用</td><td class="v" id="rCoupon">—</td></tr>
+        <tr><td class="k" id="lblExtra">WFS仓储费(分摊)</td><td class="v" id="rExtra">$0.00 <small>¥0.00</small></td></tr>
+        <tr><td class="k">退货损失(预估)</td><td class="v" id="rReturn">$2.08 <small>¥13.91</small></td></tr>
+        <tr><td class="k">其他成本</td><td class="v" id="rOther">$0.00 <small>¥0.00</small></td></tr>
+        <tr class="total"><td>总成本</td><td class="v" id="rTotal">¥127.62 <small>$19.07</small></td></tr>
+      </table>
+      <div class="copy"><span>复制ASIN信息与利润结果</span><button class="btn-g" id="btnCopy">复制利润结果</button></div>
+    </div>
+
+    <!-- 销量 / 流量预估（两平台通用，卖家精灵老师建议） -->
+    <div class="panel" id="p-flow"><h2><span class="idx">3</span>销量 / 流量预估<span class="arw">▾</span></h2><div class="body">
+      <div class="g2">
+        <div><label>预计月销量(件)</label><input id="monthlyQty" type="number" step="1" value="100"></div>
+        <div><label>月广告花费($)</label><input id="adSpend" type="number" step="0.01" value="200"></div>
+      </div>
+      <div class="share">
+        <div class="sh">① 广告 / 自然流量占比（月销量 + 转化率 + 广告花费 倒推）</div>
+        <div class="bar"><div class="ad" id="barAd" style="width:40%"></div><div class="nt" id="barNat" style="width:60%"></div></div>
+        <div class="shrow"><span class="a" id="adShareTxt">广告流量 43.6%</span><span class="n" id="natShareTxt">自然流量 56.4%</span></div>
+        <div class="be">
+          <div class="box"><div class="t">月总订单(件)</div><div class="n" id="mTotalOrd">100</div></div>
+          <div class="box hl"><div class="t">广告 / 自然订单</div><div class="n" id="mSplitOrd">44 / 56</div></div>
+          <div class="box"><div class="t">月总点击(估)</div><div class="n" id="mClicks">833</div></div>
+          <div class="box"><div class="t">广告 / 自然点击</div><div class="n" id="mSplitClick">364 / 469</div></div>
+        </div>
+        <div class="warn" id="shareWarn">⚠ 广告订单已超月销量，请调低广告花费或提高月销量/转化率</div>
+      </div>
+      <div class="ledger">
+        <div class="lh">② 月度利润总账（单件利润 × 月销量，扣广告后）</div>
+        <table>
+          <tr><td class="k">月销售额</td><td class="v" id="mLGmv">$2,599.00</td></tr>
+          <tr><td class="k">月广告前利润</td><td class="v" id="mLPre">$692.00</td></tr>
+          <tr><td class="k">月广告花费</td><td class="v" id="mLAd">$200.00</td></tr>
+          <tr><td class="k">实际 ACOS(广告花费÷广告销售额)</td><td class="v" id="mLACOS">—</td></tr>
+          <tr class="total"><td>月净利润(扣广告)</td><td class="v" id="mLNet">$492.00</td></tr>
+        </table>
+      </div>
+      <div class="tip" style="padding:5px 2px 0">算法：广告点击=广告花费÷CPC；广告订单=广告点击×转化率（CPC/转化率取下方第4项）；自然订单=月销量−广告订单。广告销售额=广告订单×成交价，实际ACOS=广告花费÷广告销售额。月净利=广告前利润×月销量−广告花费。改任一输入实时更新。</div>
+    </div>
+
+    <div class="panel" id="p-ad"><h2><span class="idx">4</span>广告保本测算<span class="arw">▾</span></h2><div class="body">
+      <div class="g3">
+        <div><label>主测关键词</label><input id="kw" placeholder="核心词"></div>
+        <div><label>CPC($)</label><input id="cpc" type="number" step="0.01" value="0.55"></div>
+        <div><label>转化率(%)</label><input id="cvr" type="number" step="0.1" value="12"></div>
+      </div>
+      <div class="be">
+        <div class="box hl"><div class="t">盈亏平衡ACOS/ROAS</div><div class="n" id="beAcos">26.6%</div></div>
+        <div class="box hl"><div class="t">最多广告费/单</div><div class="n" id="maxAd">$6.92</div></div>
+        <div class="box"><div class="t">保本最高CPC</div><div class="n" id="beCpc">$0.83</div></div>
+        <div class="box"><div class="t">每单所需点击</div><div class="n" id="clicks">8.3</div></div>
+        <div class="box"><div class="t">当前广告费/单</div><div class="n" id="adPerOrder">$4.58</div></div>
+        <div class="box"><div class="t">扣广告后净利</div><div class="n" id="netAfter">$2.34</div></div>
+      </div>
+      <div class="tip">盈亏平衡ACOS=利润率；保本CPC=单件利润×转化率；CPC高于保本值即亏。</div>
+    </div></div>
+
+    <div class="tip" style="padding:2px 4px 14px">
+      费率来源：Walmart Marketplace Referral Fee Schedule + WFS Pricing（2026年）。费率以平台实时后台为准。<br>
+      本工具只算「单件到此利润」，不含采购之外的分摊、税务、广告账户整体盈亏。数据仅存本地浏览器。
+    </div>
+  </div>
+</div>
+
+</div>
+<div class="toast" id="toast"></div>
+<dialog id="dlgRecog">
+  <h3>识别商品信息(粘贴页面文字)</h3>
+  <div style="font-size:10px;color:var(--muted);margin-bottom:6px">自动提取标题、价格、佣金、配送费、尺寸并填入</div>
+  <textarea id="recogText" placeholder="粘贴商品页面文字..."></textarea>
+  <div class="acts"><button class="mini" onclick="dlgRecog.close()">取消</button><button class="mini pri" id="btnDoRecog">识别并填入</button></div>
+</dialog>
+
+<script>
+const $=id=>document.getElementById(id);
+const num=id=>{const v=parseFloat($(id).value);return isNaN(v)?0:v;};
+const S=(n,d=2)=>Number(n).toFixed(d);
+const money=(u,c)=>'$'+S(u)+' <small>¥'+S(c)+'</small>';
+const platform='walmart'; let lastResult={};
+
+/* ===== 类目 → 佣金费率表 ===== */
+/* 沃尔玛官方 Referral Fee：t=flat固定 / whole整价分段 / portion按段 / apparel服装三段 */
+const WMT_CATS={
+  '家居/厨房/装饰/园艺':{t:'flat',v:15},'玩具与游戏':{t:'flat',v:15},'宠物用品':{t:'flat',v:15},
+  '工具与家装':{t:'flat',v:15},'书籍/影音/音乐/箱包/办公':{t:'flat',v:15},'其他(默认)':{t:'flat',v:15},
+  '服饰鞋履箱包配饰':{t:'apparel'},
+  '美妆个护/母婴':{t:'whole',th:10,lo:8,hi:15},
+  '百货(食品杂货)':{t:'whole',th:15,lo:8,hi:15},
+  '户外电动工具':{t:'whole',th:500,lo:15,hi:8},
+  '大家电/相机摄影/消费电子/游戏主机':{t:'flat',v:8},
+  '个人电脑':{t:'flat',v:6},
+  '汽车动力/工业科学/乐器/基础电动工具':{t:'flat',v:12},
+  '管道暖通/轮胎轮毂':{t:'flat',v:10},
+  '电子配件':{t:'portion',th:100,hi:15,lo:8},
+  '室内外家具':{t:'portion',th:200,hi:15,lo:10},
+  '小型家电':{t:'portion',th:300,hi:12,lo:8},
+  '珠宝贵金属':{t:'portion',th:250,hi:20,lo:5},
+  '手表':{t:'portion',th:1500,hi:15,lo:3}
+};
+function wmtReferralRate(cat,price){
+  const c=WMT_CATS[cat]||WMT_CATS['其他(默认)'];
+  if(c.t==='flat')return c.v;
+  if(c.t==='apparel')return price<=15?5:(price<=20?10:15);
+  if(c.t==='whole')return price<=c.th?c.lo:c.hi;
+  if(c.t==='portion'){
+    if(price<=c.th)return c.hi;
+    const fee=c.th*c.hi/100+(price-c.th)*c.lo/100;
+    return price>0?fee/price*100:0;  // 折算成等效费率,佣金金额用费率×价即可等价
+  }
+  return 15;
+}
+function rebuildCats(){
+  const sel=$('category');sel.innerHTML='';
+  Object.keys(WMT_CATS).forEach(k=>{const o=document.createElement('option');o.value=k;o.textContent=k;sel.appendChild(o);});
+  sel.value='家居/厨房/装饰/园艺';
+  autoCommission();
+}
+function autoCommission(){
+  $('commission').value=S(wmtReferralRate($('category').value,num('price')),2);
+  $('commissionSrc').textContent='自动';
+}
+
+/* ===== WFS 履约费（按 shipping weight 分层） ===== */
+function wfsBaseFee(lb){
+  lb=Math.max(1,Math.ceil(lb));
+  if(lb<=1)return 3.45;
+  if(lb===2)return 4.95;
+  if(lb===3)return 5.45;
+  return 5.75+0.40*(lb-4);  // 4磅起每磅+$0.40（官方分层）；20磅以上按同一斜率估算，以WFS后台为准
+}
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),1600);}
+
+function compute(){
+  const rate=num('rate')||1,price=num('price');
+  $('calcPrice').value=S(price);
+  let commissionUsd,fbaUsd,returnUsd,extraUsd=0,purchaseCny=num('purchase'),shipCny,otherUsd=0,billW=0;
+
+  {
+    // WFS: 体积重 in³/139, +0.25lb 包装, 向上取整
+    const volLb=num('wL')*num('wW')*num('wH')/139;
+    $('wVol').value=S(volLb);
+    const shipLb=Math.ceil(Math.max(num('wActual'),volLb)+0.25);
+    $('wBill').value=S(shipLb);
+    let fee=wfsBaseFee(shipLb);
+    if($('wApparel').checked)fee+=0.5;
+    if($('wHazmat').checked)fee+=0.5;
+    if($('wOver1').checked)fee+=3;
+    if($('wOver2').checked)fee+=20;
+    if(price<10)fee+=1;
+    $('wfsPreview').textContent='$'+S(fee);
+    $('wmtUnder10').value=price<10?'+$1.00(已计)':'不适用';
+    autoCommission();
+    commissionUsd=price*num('commission')/100;
+    fbaUsd=fee;
+    returnUsd=num('returnRate')/100*num('wReturnFee');  // 沃尔玛退货=退货率×单次处理费
+    const ft3=num('wL')*num('wW')*num('wH')/1728;
+    const monthly=Math.max(1,num('wMonthly'));
+    extraUsd=ft3*num('wStoreRate')/monthly;            // 每件分摊仓储费
+    otherUsd=num('wOther');
+    billW=shipLb;
+  }
+
+  const purchase=purchaseCny,shipTotal=num('shipTotal');
+  const shipCnyFinal=(shipTotal>0?shipTotal:num('shipping')*billW*0.4536);
+
+  let couponUsd=0;const ct=$('couponType').value,cv=num('couponValue'),cq=num('couponQty');
+  if(cq>0){if(ct==='fixed')couponUsd=(cv+num('couponFixed'))*cq;else if(ct==='percent')couponUsd=(price*cv/100+num('couponFixed'))*cq;else if(ct==='promo')couponUsd=price*cv/100*cq;}  // Coupon每单成本=折扣额+固定兑换费；秒杀只有折扣
+
+  const usdFees=commissionUsd+fbaUsd+returnUsd+extraUsd+otherUsd+couponUsd;
+  const totalCny=usdFees*rate+purchase+shipCnyFinal,totalUsd=totalCny/rate,
+    profitUsd=price-totalUsd,profitCny=profitUsd*rate,margin=price>0?profitUsd/price:0;
+  const cpc=num('cpc'),cvr=num('cvr')/100,beAcos=margin,maxAd=profitUsd,beCpc=maxAd*cvr,
+    clicks=cvr>0?1/cvr:0,adPerOrder=clicks*cpc,netAfter=profitUsd-adPerOrder;
+
+  $('rCommission').innerHTML=money(commissionUsd,commissionUsd*rate);
+  $('rFba').innerHTML=money(fbaUsd,fbaUsd*rate);
+  $('rPurchase').textContent='¥'+S(purchase);
+  $('rShip').textContent='¥'+S(shipCnyFinal);
+  $('rCoupon').innerHTML=couponUsd>0?money(couponUsd,couponUsd*rate):'—';
+  $('rExtra').innerHTML=money(extraUsd,extraUsd*rate);
+  $('rReturn').innerHTML=money(returnUsd,returnUsd*rate);
+  $('rOther').innerHTML=money(otherUsd,otherUsd*rate);
+  $('rTotal').innerHTML='¥'+S(totalCny)+' <small>$'+S(totalUsd)+'</small>';
+  $('profitCny').textContent='¥'+S(profitCny);$('profitUsd').textContent='$'+S(profitUsd);
+  $('marginLbl').textContent='利润率 '+S(margin*100,1)+'%';
+  $('beAcos').textContent=S(beAcos*100,1)+'%';$('maxAd').textContent='$'+S(maxAd);
+  $('beCpc').textContent='$'+S(beCpc);$('clicks').textContent=S(clicks,1);
+  $('adPerOrder').textContent='$'+S(adPerOrder);$('netAfter').textContent='$'+S(netAfter);
+
+  /* ===== 流量结构预估：月销量 + 转化率 + 广告花费 → 广告/自然流量占比 ===== */
+  const mq=Math.max(0,Math.floor(num('monthlyQty'))), adSpend=Math.max(0,num('adSpend'));
+  const adClicks=cpc>0?adSpend/cpc:0;                 // 广告花费能买到的点击
+  const adOrders=adClicks*cvr;                        // 广告点击×转化率=广告订单
+  const over=adOrders>mq&&mq>0;                        // 广告订单超过月销量=数据矛盾
+  $('shareWarn').style.display=over?'block':'none';
+  const natOrders=Math.max(0,mq-adOrders);             // 自然订单=总量-广告单
+  const natClicks=cvr>0?natOrders/cvr:0;               // 自然订单对应的点击(同转化率)
+  const mClicks=adClicks+natClicks;
+  const adShare=mClicks>0?adClicks/mClicks*100:0, natShare=mClicks>0?natClicks/mClicks*100:0;
+  $('barAd').style.width=S(adShare,1)+'%';$('barNat').style.width=S(natShare,1)+'%';
+  $('adShareTxt').textContent='广告流量 '+S(adShare,1)+'%';
+  $('natShareTxt').textContent='自然流量 '+S(natShare,1)+'%';
+  $('mTotalOrd').textContent=S(mq,0);
+  $('mSplitOrd').textContent=S(adOrders,0)+' / '+S(natOrders,0);
+  $('mClicks').textContent=S(mClicks,0);
+  $('mSplitClick').textContent=S(adClicks,0)+' / '+S(natClicks,0);
+
+  /* ② 月度利润总账 */
+  const mGmv=mq*price, mPre=profitUsd*mq, mAdSales=adOrders*price;
+  const mRealAcos=mAdSales>0?adSpend/mAdSales*100:0, mNet=mPre-adSpend;
+  $('mLGmv').textContent='$'+S(mGmv);
+  $('mLPre').textContent='$'+S(mPre);
+  $('mLAd').textContent='$'+S(adSpend);
+  $('mLACOS').textContent=mAdSales>0?S(mRealAcos,1)+'%':'—';
+  $('mLNet').textContent='$'+S(mNet);
+
+  lastResult={platform,price,rate,commissionUsd,fbaUsd,purchaseCny,shipCny:shipCnyFinal,couponUsd,
+    extraUsd,returnUsd,otherUsd,totalCny,totalUsd,profitUsd,profitCny,margin,beAcos,beCpc,cpc,billW,
+    monthlyQty:mq,adSpend,adShare,natShare,adOrders,natOrders,adClicks,natClicks,mClicks,
+    mGmv,mPre,mAdSales,mRealAcos,mNet};
+  save();
+}
+
+function initPlatform(){
+  $('rateNote').textContent='沃尔玛：佣金按官方分段费率自动带出；WFS履约费按重量自动分层';
+  rebuildCats();compute();
+}
+$('category').addEventListener('change',()=>{autoCommission();compute();});
+
+const KEYS=['rate','couponType','couponValue','price','category','commission','wmtFulfill','wL','wW','wH','wActual','wApparel','wHazmat','wOver1','wOver2',
+  'wMonthly','wStoreRate','wReturnFee','wOther','purchase','shipping','shipTotal','returnRate','couponFixed','couponQty','kw','cpc','cvr','monthlyQty','adSpend'];
+function save(){const o={};KEYS.forEach(k=>{const e=$(k);if(!e)return;o[k]=(e.type==='checkbox')?e.checked:e.value;});
+  try{localStorage.setItem('ligeWmtProfit',JSON.stringify(o));}catch(e){}}
+function load(){let o={};try{o=JSON.parse(localStorage.getItem('ligeWmtProfit')||'{}');}catch(e){}
+  KEYS.forEach(k=>{if(!(k in o))return;const e=$(k);if(!e)return;
+    if(e.type==='checkbox')e.checked=!!o[k];else e.value=o[k];});}
+document.querySelectorAll('input,select').forEach(e=>{
+  e.addEventListener('input',()=>{if(e.id!=='volW'&&e.id!=='wVol'&&e.id!=='wBill')compute();});
+  e.addEventListener('change',()=>{if(e.id==='category')return;compute();});
+});
+document.querySelectorAll('.panel>h2').forEach(h=>h.addEventListener('click',()=>h.parentNode.classList.toggle('collapsed')));
+$('btnClear').onclick=()=>{if(!confirm('清空并恢复默认？'))return;localStorage.removeItem('ligeWmtProfit');location.reload();};
+$('btnCopy').onclick=async()=>{const r=lastResult;
+  const pn='[沃尔玛] '+($('productName').textContent||'').trim();
+  const txt=['【利润速算 '+r.platform+'】',pn,'售价$'+S(r.price)+' 汇率$1=¥'+S(r.rate),
+    '佣金$'+S(r.commissionUsd)+' 履约费$'+S(r.fbaUsd)+' 拿货¥'+S(r.purchaseCny)+' 头程¥'+S(r.shipCny),
+    '退货$'+S(r.returnUsd)+' 附加$'+S(r.extraUsd),'总成本¥'+S(r.totalCny)+'($'+S(r.totalUsd)+')',
+    '广告前利润¥'+S(r.profitCny)+'($'+S(r.profitUsd)+') 利润率'+S(r.margin*100,1)+'%',
+    '盈亏平衡ACOS'+S(r.beAcos*100,1)+'% 保本CPC$'+S(r.beCpc)+'(当前$'+S(r.cpc)+')',
+    '月销量'+S(r.monthlyQty)+'件 月广告费$'+S(r.adSpend)+' 广告/自然流量 '+S(r.adShare,1)+'% / '+S(r.natShare,1)+'%',
+    '月销售额$'+S(r.mGmv)+' 月广告前利润$'+S(r.mPre)+' 实际ACOS'+S(r.mRealAcos,1)+'% 月净利$'+S(r.mNet)].join('\n');
+  try{await navigator.clipboard.writeText(txt);}catch(e){const t=document.createElement('textarea');t.value=txt;document.body.appendChild(t);t.select();document.execCommand('copy');t.remove();}toast('已复制');};
+$('btnExport').onclick=()=>{const r=lastResult;
+  const rows=[['项目(沃尔玛)','USD','CNY'],['售价',S(r.price),S(r.price*r.rate)],
+    ['佣金',S(r.commissionUsd),S(r.commissionUsd*r.rate)],['履约费',S(r.fbaUsd),S(r.fbaUsd*r.rate)],
+    ['拿货','',S(r.purchaseCny)],['头程','',S(r.shipCny)],['退货损失',S(r.returnUsd),S(r.returnUsd*r.rate)],
+    ['附加/仓储',S(r.extraUsd),S(r.extraUsd*r.rate)],['总成本',S(r.totalUsd),S(r.totalCny)],
+    ['广告前利润',S(r.profitUsd),S(r.profitCny)],
+    ['月销量(件)',S(r.monthlyQty),''],['广告流量占比',S(r.adShare,1)+'%',''],['自然流量占比',S(r.natShare,1)+'%',''],
+    ['月销售额',S(r.mGmv),''],['月广告前利润',S(r.mPre),''],['月广告花费',S(r.adSpend),''],
+    ['实际ACOS',S(r.mRealAcos,1)+'%',''],['月净利润',S(r.mNet),'']];
+  const csv='\ufeff'+rows.map(x=>x.join(',')).join('\n');const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='沃尔玛利润速算_'+new Date().toISOString().slice(0,10)+'.csv';a.click();toast('已导出CSV');};
+$('btnRecog').onclick=()=>dlgRecog.showModal();
+$('btnDoRecog').onclick=()=>{const t=$('recogText').value;let n=0;
+  const mp=t.match(/\$\s?([\d.]+)/g);if(mp&&mp.length){$('price').value=mp[0].replace(/[$\s]/g,'');n++;}
+  /* WFS履约费按重量自动算，识别不填配送费 */
+  const md=t.match(/([\d.]+)\s*[x×]\s*([\d.]+)\s*[x×]\s*([\d.]+)/);
+  if(md){$('wL').value=md[1];$('wW').value=md[2];$('wH').value=md[3];n++;}
+  const mc=t.match(/([\d.]+)\s*%/);if(mc){$('commission').value=mc[1];$('commissionSrc').textContent='手填';n++;}
+  const mt=t.split('\n').find(l=>l.trim().length>40&&!/\$/.test(l));if(mt){$('productName').textContent=mt.trim().slice(0,140);n++;}
+  compute();dlgRecog.close();toast(n?('填入'+n+'项,请核对'):'没识别到');};
+
+load();
+initPlatform();
+</script>
+<footer id="lige-footer"><b>跨境长安李哥</b> · CROSS-BORDER · 今天就分享到这里，希望内容对你有帮助。跨境之路，咱们同行，一起加油。</footer>
+</body>
+</html>
